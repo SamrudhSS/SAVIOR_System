@@ -1,0 +1,49 @@
+[project]
+name = "savior-backend"
+version = "1.0.0"
+description = "SAVIOR emergency reporting API"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.6",
+    "sqlalchemy>=2.0.35",
+    "pymysql>=1.1.1",
+    "python-dotenv>=1.0.1",
+    "pydantic>=2.9.2",
+    "httpx>=0.28.1",
+    "twilio>=9.5.0",
+    "osmnx>=2.1.0",
+    "networkx>=3.6.1",
+    "polyline>=2.0.4",
+    "shapely>=2.1.2",
+    "scikit-learn>=1.9.1",
+    "websockets>=17.4",
+    "alembic>=1.20.1",
+]
+
+[dependency-groups]
+dev = [
+    "mesa>=3.5.3",
+    "mypy>=2.4.1",
+    "pytest>=8.0.0",
+    "requests>=2.32.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+# Syntax failures and Pyflakes correctness rules, including undefined names,
+# duplicate dictionary keys, unused bindings and accidental shadowing.
+select = ["E9", "F"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = [
+    "app/core/phone.py",
+    "app/core/security.py",
+    "app/core/config.py",
+    "app/services/geocoding_service.py",
+]

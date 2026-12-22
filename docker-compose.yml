@@ -1,0 +1,43 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-savior_app}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in your environment}@db:3306/savior_db
+      BOLNA_API_TOKEN: ${BOLNA_API_TOKEN:-}
+      BOLNA_AGENT_ID: ${BOLNA_AGENT_ID:-}
+      BOLNA_DISPATCH_AGENT_ID: ${BOLNA_DISPATCH_AGENT_ID:-}
+      BOLNA_WEBHOOK_SECRET: ${BOLNA_WEBHOOK_SECRET:-}
+      OPERATOR_API_TOKEN: ${OPERATOR_API_TOKEN:-}
+      OPERATOR_IDENTITIES: ${OPERATOR_IDENTITIES:-}
+      SAVIOR_RUNTIME_MODE: ${SAVIOR_RUNTIME_MODE:-development}
+      WEB_CONCURRENCY: "1"
+      LOCATION_TOKEN_SECRET: ${LOCATION_TOKEN_SECRET:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER:-}
+      BASE_URL: ${BASE_URL:-http://localhost:8000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your environment}
+      MYSQL_DATABASE: savior_db
+      MYSQL_USER: ${MYSQL_USER:-savior_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in your environment}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:

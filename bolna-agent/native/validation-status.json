@@ -1,0 +1,16 @@
+{
+  "status": "structural-candidate-not-deployed",
+  "sources": [
+    "https://www.bolna.ai/docs/graph-agent/tools-and-rag",
+    "https://www.bolna.ai/docs/graph-agent/edges-and-routing",
+    "https://www.bolna.ai/docs/tool-calling/custom-function-variables"
+  ],
+  "gates": [
+    "Read-only native graph validation",
+    "Verify provider-owned telephony SID alias joins to terminal execution",
+    "Verify structured tool result routing without waiting for another caller turn",
+    "Configure authenticated terminal callback headers separately",
+    "Render placeholders in protected deployment workspace"
+  ],
+  "hosted_mutations": false
+}

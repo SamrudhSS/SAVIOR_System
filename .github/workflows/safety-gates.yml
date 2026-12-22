@@ -1,0 +1,95 @@
+name: Safety gates
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run python tools/secret_scan.py
+      - name: Python syntax, correctness lint and scoped strict typing
+        run: uv run python tools/python_quality.py
+      - run: uv run pytest tests -q --ignore=tests/test_mysql_integrity.py
+      - name: Generated artifacts must not change tracked files
+        run: git diff --exit-code
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -b --noEmit
+      - run: npx vitest run
+      - run: npm run build
+  provider-contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - run: uv sync --frozen
+      - run: uv run pytest tests/test_agent_bundle_contract.py tests/test_provider_submission.py -q
+  mysql-migrations:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-disposable-only
+          MYSQL_DATABASE: savior_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pci-disposable-only"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SAVIOR_TEST_MYSQL_URL: mysql+pymysql://root:ci-disposable-only@127.0.0.1:3306/savior_test
+      SAVIOR_REQUIRE_MYSQL_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - run: uv sync --frozen
+      - run: uv run pytest tests/test_mysql_integrity.py tests/test_migrations.py -q
+  required:
+    if: always()
+    needs: [backend, frontend, provider-contracts, mysql-migrations]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every gate must pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          assert all(job['result'] == 'success' for job in results.values()), results
+          PY

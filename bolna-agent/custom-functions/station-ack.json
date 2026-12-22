@@ -1,0 +1,56 @@
+{
+  "name": "station_ack_response",
+  "description": "Record station personnel's acknowledgment of a dispatch notification. Called after reading incident details to the station contact and asking for verbal acknowledgment.",
+  "pre_call_message": "",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "dispatch_record_id",
+      "ack_token",
+      "ack_status"
+    ],
+    "properties": {
+      "dispatch_record_id": {
+        "type": "integer",
+        "description": "Attempt ID from user_data, read verbatim. Missing identity requires human review."
+      },
+      "ack_status": {
+        "type": "string",
+        "enum": [
+          "acknowledged",
+          "rejected",
+          "needs_clarification"
+        ],
+        "description": "Station personnel's response: 'acknowledged' if they accept the dispatch, 'rejected' if they cannot respond, 'needs_clarification' if they need more details"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Any additional notes or comments from the station personnel"
+      },
+      "ack_token": {
+        "type": "string",
+        "description": "Attempt capability from user_data. Read verbatim; never invent or change."
+      }
+    },
+    "additionalProperties": false
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "dispatch_record_id": "%(dispatch_record_id)s",
+      "ack_status": "%(ack_status)s",
+      "notes": "%(notes)s",
+      "ack_token": "%(ack_token)s"
+    },
+    "url": "{{BASE_URL}}/api/dispatch/ack",
+    "api_token": null,
+    "headers": {
+      "accept": "application/json",
+      "Content-Type": "application/json",
+      "Authorization": "Bearer YOUR_BOLNA_WEBHOOK_SECRET"
+    },
+    "pre_call_webhook_url": null,
+    "pre_call_webhook_param": null
+  }
+}

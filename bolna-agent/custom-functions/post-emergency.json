@@ -1,0 +1,77 @@
+{
+  "name": "post_api_emergency",
+  "description": "Called when user wants to report an emergency with details like caller info, victim info, emergency type, and location",
+  "pre_call_message": "",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "emergency_type"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "victims": {
+        "type": "integer"
+      },
+      "landmark": {
+        "type": "string"
+      },
+      "location": {
+        "type": "string"
+      },
+      "severity": {
+        "type": "string"
+      },
+      "caller_name": {
+        "type": "string",
+        "description": "Caller name if known; otherwise empty string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "victim_name": {
+        "type": "string"
+      },
+      "caller_phone": {
+        "type": "string"
+      },
+      "emergency_type": {
+        "type": "string"
+      },
+      "immediate_danger": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "summary": "%(summary)s",
+      "victims": "%(victims)i",
+      "landmark": "%(landmark)s",
+      "location": "%(location)s",
+      "severity": "%(severity)s",
+      "caller_name": "%(caller_name)s",
+      "description": "%(description)s",
+      "victim_name": "%(victim_name)s",
+      "caller_phone": "%(caller_phone)s",
+      "emergency_type": "%(emergency_type)s",
+      "immediate_danger": "%(immediate_danger)s",
+      "bolna_call_id": "%(execution_id)s",
+      "execution_id": "%(execution_id)s",
+      "inbound_execution_id": "%(execution_id)s"
+    },
+    "url": "{{BASE_URL}}/api/emergency",
+    "api_token": null,
+    "headers": {
+      "accept": "application/json",
+      "Content-Type": "application/json",
+      "Authorization": "Bearer YOUR_BOLNA_WEBHOOK_SECRET"
+    },
+    "pre_call_webhook_url": null,
+    "pre_call_webhook_param": null
+  }
+}

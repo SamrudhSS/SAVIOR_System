@@ -1,0 +1,69 @@
+{
+  "format": "savior-contract-graph-v1",
+  "initial": "capture",
+  "nodes": [
+    {
+      "id": "capture",
+      "action": "collect_minimal_facts",
+      "routes": [
+        {
+          "to": "persist",
+          "condition": "The caller has reported a recognizable emergency. Greetings and unclear fragments do not qualify."
+        }
+      ]
+    },
+    {
+      "id": "persist",
+      "tool": "post_api_emergency",
+      "on_success": "location",
+      "on_failure": "review"
+    },
+    {
+      "id": "location",
+      "action": "ask_location",
+      "routes": [
+        {
+          "to": "save_location",
+          "condition": "The caller has supplied a usable incident location."
+        },
+        {
+          "to": "checklist",
+          "condition": "The caller explicitly cannot provide a location or declines."
+        }
+      ]
+    },
+    {
+      "id": "save_location",
+      "tool": "post_api_emergency",
+      "on_success": "checklist",
+      "on_failure": "checklist"
+    },
+    {
+      "id": "checklist",
+      "action": "complete_intake_checklist",
+      "routes": [
+        {
+          "to": "update",
+          "condition": "Every checklist field has been answered or explicitly marked unknown, declined, or not applicable by the caller."
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "tool": "post_api_emergency",
+      "on_success": "close",
+      "on_failure": "review"
+    },
+    {
+      "id": "review",
+      "action": "truthful_failure_and_human_review",
+      "terminal": true
+    },
+    {
+      "id": "close",
+      "action": "say_recorded_only_then_end",
+      "terminal": true
+    }
+  ],
+  "completion_source": "provider_terminal_webhook"
+}

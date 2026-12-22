@@ -1,0 +1,72 @@
+{
+  "version": "savior-agent-bundle-v1",
+  "status": "candidate-not-deployed",
+  "identity": {
+    "source": "provider_transport",
+    "field": "execution_id",
+    "required_verification": "Recorded provider tool and lifecycle requests must prove immutable execution UUID injection; no model-generated identity"
+  },
+  "authentication": {
+    "tools": "Bearer capability in Authorization",
+    "lifecycle_webhook": "Bearer capability in Authorization",
+    "raw_body_signing": "unverified; do not claim provider HMAC support"
+  },
+  "intake": {
+    "prompt": "prompts/system-prompt.md",
+    "tools": [
+      "custom-functions/post-emergency.json",
+      "custom-functions/send-transcript-chunk.json"
+    ],
+    "graph": "graphs/intake-v1.json",
+    "lifecycle": {
+      "url": "{{BASE_URL}}/api/transcript/complete",
+      "headers": {
+        "Authorization": "Bearer YOUR_BOLNA_WEBHOOK_SECRET"
+      },
+      "source": "provider_terminal_event",
+      "model_tool": false
+    }
+  },
+  "dispatch": {
+    "prompt": "prompts/station-ack-prompt.md",
+    "tools": [
+      "custom-functions/station-ack.json"
+    ],
+    "graph": "graphs/dispatch-v1.json",
+    "required_user_data": [
+      "dispatch_record_id",
+      "ack_token",
+      "emergency_id",
+      "incident_type",
+      "location",
+      "station_name",
+      "station_type"
+    ]
+  },
+  "speech": {
+    "verified_languages": [],
+    "configured_recognition_language": "en",
+    "multilingual_claims": "unverified"
+  },
+  "limits": {
+    "call_terminate": 120,
+    "hangup_after_silence": 20,
+    "check_if_user_online": false,
+    "clarification_turns": 2
+  },
+  "rollout_gates": [
+    "render deployment placeholders securely",
+    "verify provider transport identity substitution",
+    "prove tool response gates and termination against hosted graph schema",
+    "run offline contract and lifecycle fixtures",
+    "verify runtime readiness without creating a call"
+  ],
+  "native_adapter": {
+    "builder": "build_native_bundle.py",
+    "intake": "native/intake-v1.json",
+    "dispatch": "native/dispatch-v1.json",
+    "schema_validation": "native/validation-proof.json",
+    "transport_identity": "documented call_sid telephony alias; not an execution UUID",
+    "activation": "blocked pending end-to-end identity and structured-result routing verification"
+  }
+}

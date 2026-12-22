@@ -1,0 +1,22 @@
+{
+  "observed_at": "2026-12-06",
+  "tool": "Bolna validate_graph_agent (read-only, no save)",
+  "intake": {
+    "valid": true,
+    "errors": [],
+    "warnings": []
+  },
+  "dispatch": {
+    "valid": true,
+    "errors": [],
+    "warnings": []
+  },
+  "proves": "Native editor structural validation only",
+  "does_not_prove": [
+    "transport substitution",
+    "tool-result scheduling",
+    "terminal authentication",
+    "speech behavior",
+    "deployment"
+  ]
+}
