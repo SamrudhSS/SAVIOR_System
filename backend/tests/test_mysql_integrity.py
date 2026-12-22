@@ -4,6 +4,7 @@ import os
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 import pytest
 from alembic import command
@@ -156,7 +157,12 @@ def test_mysql_simultaneous_terminal_deliveries_commit_once(mysql_sessions, monk
 
     class Delivery:
         async def json(self):
-            return {"id": identity, "status": "completed", "transcript": "user: medical help\nassistant: Recorded"}
+            return {
+                "id": identity,
+                "status": "completed",
+                "recipient_phone_number": "+919999999998",
+                "transcript": "user: medical help\nassistant: Recorded",
+            }
 
     def deliver():
         barrier.wait(timeout=10)
@@ -168,7 +174,12 @@ def test_mysql_simultaneous_terminal_deliveries_commit_once(mysql_sessions, monk
     assert sorted(result["status"] for result in results) == ["acknowledged", "success"]
     with mysql_sessions() as db:
         assert db.query(TranscriptChunk).filter_by(emergency_id=eid).count() == 2
-        assert db.query(WorkflowJob).filter_by(emergency_id=eid, kind="call_end_pipeline").count() == 1
+        dispatch = db.query(WorkflowJob).filter_by(
+            emergency_id=eid, job_key=f"post-call-dispatch:{eid}", kind="pipeline"
+        ).one()
+        sms = db.query(WorkflowJob).filter_by(emergency_id=eid, kind="location_sms").one()
+        assert sms.job_key == f"location_sms:{eid}"
+        assert abs(dispatch.available_at - sms.available_at - timedelta(seconds=30)) <= timedelta(seconds=1)
         assert db.query(WorkflowAudit).filter_by(emergency_id=eid, event_type="transcript_complete").count() == 1
         assert db.get(Emergency, eid).inbound_call_active is False
 
